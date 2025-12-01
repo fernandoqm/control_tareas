@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Tareas Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <div class="app-header">
+        <div class="logo">
+            <img src="logo.png" alt="Logo Control de Tareas">
+        </div>
+        <h1>Control de tareas</h1>
+    </div>
+
+    <!-- Sección de busqueda -->
+    <div class="search-container">
+        <div class="search-wrapper">
+            <input type="text" id="searchInput" class="search-input"
+                placeholder="🔍 Buscar tareas por título o descripción..." oninput="buscarTareas()">
+            <button class="btn-clear" onclick="limpiarBusqueda()">✕ Limpiar</button>
+        </div>
+        <div id="searchResults" class="search-results"></div>
+    </div>
+
+    <!-- Columnas -->
+    <div class="board">
+        <!-- Pendientes -->
+        <div class="column col-pending">
+            <h2>Pendientes <span class="count" id="count-pending">0</span></h2>
+            <div class="add-form">
+                <input type="text" id="titulo" placeholder="Nueva tarea...">
+                <textarea id="descripcion" placeholder="Descripción..." rows="2"></textarea>
+                <button class="btn-add" onclick="agregarTarea()">+ Añadir</button>
+            </div>
+            <div id="lista-pending" class="tasks-container" data-estado="PENDIENTE"></div>
+        </div>
+
+        <!-- En Desarrollo -->
+        <div class="column col-progress">
+            <h2>En Desarrollo <span class="count" id="count-progress">0</span></h2>
+            <div id="lista-progress" class="tasks-container" data-estado="EN_DESARROLLO"></div>
+        </div>
+
+        <!-- Completadas -->
+        <div class="column col-completed">
+            <h2>Completadas <span class="count" id="count-completed">0</span></h2>
+            <div id="lista-completed" class="tasks-container" data-estado="COMPLETADA"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api/tareas';
+        let draggedElement = null;
+        let currentSearchQuery = '';
+
+        async function cargarTareas() {
+            const res = await fetch(API_URL);
+            const tareas = await res.json();
+
+            const containers = {
+                'PENDIENTE': document.getElementById('lista-pending'),
+                'EN_DESARROLLO': document.getElementById('lista-progress'),
+                'COMPLETADA': document.getElementById('lista-completed')
+            };
+
+            const counts = {
+                'PENDIENTE': 0,
+                'EN_DESARROLLO': 0,
+                'COMPLETADA': 0
+            };
+
+            // Limpiar las listas
+            Object.values(containers).forEach(c => c.innerHTML = '');
+
+            tareas.forEach(t => {
+                const estado = containers[t.estado] ? t.estado : 'PENDIENTE';
+                counts[estado]++;
+
+                const card = document.createElement('div');
+                card.className = `card ${estado.toLowerCase().replace('_', '')}`;
+                card.draggable = true;
+                card.dataset.id = t.id;
+
+                // Evento para arrastrar 
+                card.addEventListener('dragstart', handleDragStart);
+                card.addEventListener('dragend', handleDragEnd);
+
+                let actions = '';
+                if (estado === 'PENDIENTE') {
+                    actions = `<button class="btn-move" onclick="mover(${t.id}, 'EN_DESARROLLO')">Empezar →</button>`;
+                } else if (estado === 'EN_DESARROLLO') {
+                    actions = `
+                        <button class="btn-move" onclick="mover(${t.id}, 'PENDIENTE')">←</button>
+                        <button class="btn-move" onclick="mover(${t.id}, 'COMPLETADA')">Terminar →</button>
+                    `;
+                } else {
+                    actions = `<button class="btn-move" onclick="mover(${t.id}, 'EN_DESARROLLO')">← Reabrir</button>`;
+                }
+
+                card.innerHTML = `
+                    <h3>${t.titulo}</h3>
+                    <p>${t.descripcion}</p>
+                    <div class="actions">
+                        ${actions}
+                        <button class="btn-delete" onclick="eliminar(${t.id})">✕</button>
+                    </div>
+                `;
+
+                containers[estado].appendChild(card);
+            });
+
+            // Actualiza el contador de tareas
+            document.getElementById('count-pending').innerText = counts['PENDIENTE'];
+            document.getElementById('count-progress').innerText = counts['EN_DESARROLLO'];
+            document.getElementById('count-completed').innerText = counts['COMPLETADA'];
+
+            // Configura las zonas de soltar
+            setupDropZones();
+
+            // busca las tareas
+            if (currentSearchQuery) {
+                buscarTareas();
+            }
+        }
+
+        // Funciones de arrastrar y soltar
+        function handleDragStart(e) {
+            draggedElement = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', this.innerHTML);
+        }
+
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            if (e.preventDefault) {
+                e.preventDefault();
+            }
+            e.dataTransfer.dropEffect = 'move';
+            return false;
+        }
+
+        function handleDragEnter(e) {
+            this.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            this.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            if (e.stopPropagation) {
+                e.stopPropagation();
+            }
+
+            this.classList.remove('drag-over');
+
+            if (draggedElement) {
+                const taskId = parseInt(draggedElement.dataset.id);
+                const nuevoEstado = this.dataset.estado;
+                mover(taskId, nuevoEstado);
+            }
+
+            return false;
+        }
+
+        function setupDropZones() {
+            const dropZones = document.querySelectorAll('.tasks-container');
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', handleDragOver);
+                zone.addEventListener('dragenter', handleDragEnter);
+                zone.addEventListener('dragleave', handleDragLeave);
+                zone.addEventListener('drop', handleDrop);
+            });
+        }
+
+        async function agregarTarea() {
+            const titulo = document.getElementById('titulo').value;
+            const descripcion = document.getElementById('descripcion').value;
+
+            if (!titulo) return alert('El título es obligatorio');
+
+            await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ titulo, descripcion })
+            });
+
+            document.getElementById('titulo').value = '';
+            document.getElementById('descripcion').value = '';
+            cargarTareas();
+        }
+
+        async function mover(id, nuevoEstado) {
+            await fetch(`${API_URL}/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ estado: nuevoEstado })
+            });
+            cargarTareas();
+        }
+
+        async function eliminar(id) {
+            if (confirm('¿Eliminar tarea?')) {
+                await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                cargarTareas();
+            }
+        }
+
+        // Funciones de busqueda
+        function buscarTareas() {
+            const searchInput = document.getElementById('searchInput');
+            const query = searchInput.value.toLowerCase().trim();
+            currentSearchQuery = query;
+
+            const allCards = document.querySelectorAll('.card');
+            let foundCount = 0;
+
+            if (!query) {
+                // Cuando la busqueda esta vacia, muestra todas las trjetas
+                allCards.forEach(card => {
+                    card.classList.remove('hidden', 'highlighted');
+                });
+                document.getElementById('searchResults').textContent = '';
+                return;
+            }
+
+            allCards.forEach(card => {
+                const titulo = card.querySelector('h3').textContent.toLowerCase();
+                const descripcion = card.querySelector('p').textContent.toLowerCase();
+
+                if (titulo.includes(query) || descripcion.includes(query)) {
+                    card.classList.remove('hidden');
+                    card.classList.add('highlighted');
+                    foundCount++;
+                } else {
+                    card.classList.add('hidden');
+                    card.classList.remove('highlighted');
+                }
+            });
+
+            // Actualiza el contador de resultados
+            const resultsText = foundCount === 1
+                ? '1 tarea encontrada'
+                : `${foundCount} tareas encontradas`;
+            document.getElementById('searchResults').textContent = resultsText;
+        }
+
+        function limpiarBusqueda() {
+            document.getElementById('searchInput').value = '';
+            currentSearchQuery = '';
+            buscarTareas();
+        }
+
+        cargarTareas();
+    </script>
+</body>
+
+</html>

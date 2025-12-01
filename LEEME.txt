@@ -1,23 +1,26 @@
-# Gestor de Tareas (Proyecto Final)
+========================================================
+   CONTROL DE TAREAS - PROYECTO FINAL
+========================================================
 
-## Requisitos
-- Tener instalado Java (JDK 11 o superior).
+REQUISITOS DEL SISTEMA:
+-----------------------
+1. Java Development Kit (JDK) 8 o superior instalado.
+2. Sistema Operativo Windows (para usar el script run.bat).
 
-## Instrucciones de Ejecución
+INSTRUCCIONES DE EJECUCIÓN:
+---------------------------
+1. Descomprima la carpeta del proyecto.
+2. Haga doble clic en el archivo "run.bat".
+3. Se abrirá una ventana de consola (no la cierre).
+4. Abra su navegador web (Chrome, Firefox, Edge).
+5. Vaya a la dirección: http://localhost:8080
 
-1.  **Windows**:
-    - Haz doble clic en el archivo `run.bat`.
-    - Esto compilará el código y abrirá el servidor.
-    - Una vez veas el mensaje "Servidor iniciado", abre tu navegador en: `http://localhost:8080`.
+NOTAS:
+------
+- La base de datos "tareas.db" se creará automáticamente si no existe.
+- Si desea reiniciar la base de datos, simplemente borre el archivo "tareas.db" y reinicie la aplicación.
+- El servidor escucha en el puerto 8080. Asegúrese de que no esté ocupado.
 
-2.  **Otros Sistemas (Linux/Mac)**:
-    - Abre una terminal en esta carpeta.
-    - Ejecuta:
-      ```bash
-      javac -d bin -cp "lib/*" src/com/proyectofinal/dominio/*.java src/com/proyectofinal/repositorio/*.java src/com/proyectofinal/infraestructura/*.java src/com/proyectofinal/servicio/*.java src/com/proyectofinal/api/*.java src/com/proyectofinal/Main.java
-      java -cp "bin:lib/*" com.proyectofinal.Main
-      ```
-
-## Notas
-- La base de datos se crea automáticamente en el archivo `tareas.db`.
-- Si deseas reiniciar los datos, simplemente borra el archivo `tareas.db`.
+CONTACTO:
+---------
+Desarrollador: Fernando Quesada Mora

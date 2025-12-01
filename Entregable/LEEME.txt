@@ -1,0 +1,26 @@
+========================================================
+   CONTROL DE TAREAS - PROYECTO FINAL
+========================================================
+
+REQUISITOS DEL SISTEMA:
+-----------------------
+1. Java Development Kit (JDK) 8 o superior instalado.
+2. Sistema Operativo Windows (para usar el script run.bat).
+
+INSTRUCCIONES DE EJECUCIÓN:
+---------------------------
+1. Descomprima la carpeta del proyecto.
+2. Haga doble clic en el archivo "run.bat".
+3. Se abrirá una ventana de consola (no la cierre).
+4. Abra su navegador web (Chrome, Firefox, Edge).
+5. Vaya a la dirección: http://localhost:8080
+
+NOTAS:
+------
+- La base de datos "tareas.db" se creará automáticamente si no existe.
+- Si desea reiniciar la base de datos, simplemente borre el archivo "tareas.db" y reinicie la aplicación.
+- El servidor escucha en el puerto 8080. Asegúrese de que no esté ocupado.
+
+CONTACTO:
+---------
+Desarrollador: Fernando Quesada Mora
