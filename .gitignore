@@ -58,7 +58,6 @@ replay_pid*
 # ============================================
 # IDEs - Visual Studio Code
 # ============================================
-.vscode/
 *.code-workspace
 .history/
 
