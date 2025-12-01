@@ -1,0 +1,23 @@
+# Gestor de Tareas (Proyecto Final)
+
+## Requisitos
+- Tener instalado Java (JDK 11 o superior).
+
+## Instrucciones de Ejecución
+
+1.  **Windows**:
+    - Haz doble clic en el archivo `run.bat`.
+    - Esto compilará el código y abrirá el servidor.
+    - Una vez veas el mensaje "Servidor iniciado", abre tu navegador en: `http://localhost:8080`.
+
+2.  **Otros Sistemas (Linux/Mac)**:
+    - Abre una terminal en esta carpeta.
+    - Ejecuta:
+      ```bash
+      javac -d bin -cp "lib/*" src/com/proyectofinal/dominio/*.java src/com/proyectofinal/repositorio/*.java src/com/proyectofinal/infraestructura/*.java src/com/proyectofinal/servicio/*.java src/com/proyectofinal/api/*.java src/com/proyectofinal/Main.java
+      java -cp "bin:lib/*" com.proyectofinal.Main
+      ```
+
+## Notas
+- La base de datos se crea automáticamente en el archivo `tareas.db`.
+- Si deseas reiniciar los datos, simplemente borra el archivo `tareas.db`.
